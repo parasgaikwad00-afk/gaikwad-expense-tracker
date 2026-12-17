@@ -1,5 +1,6 @@
 import React from 'react';
 import { GitMerge, RefreshCw, X } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import type { StoredAppState } from '../types/expense';
 
 interface RestoreModeModalProps {
@@ -19,6 +20,8 @@ export const RestoreModeModal: React.FC<RestoreModeModalProps> = ({
   onMerge,
   onReplaceAll,
 }) => {
+  useEscapeKey(Boolean(pendingBackup), onCancel);
+
   if (!pendingBackup) return null;
 
   return (
@@ -29,11 +32,11 @@ export const RestoreModeModal: React.FC<RestoreModeModalProps> = ({
       aria-labelledby="restore-mode-title"
     >
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+        className="modal-backdrop-enter fixed inset-0 bg-[#04120E]/60 backdrop-blur-xs"
         onClick={onCancel}
       />
 
-      <div className="relative z-10 w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl dark:bg-slate-900">
+      <div className="modal-panel-enter relative z-10 w-full max-w-md rounded-3xl border border-[#DCECE0] bg-white p-6 shadow-2xl dark:border-emerald-900/70 dark:bg-[#0B201A]">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2
@@ -51,7 +54,7 @@ export const RestoreModeModal: React.FC<RestoreModeModalProps> = ({
             type="button"
             onClick={onCancel}
             aria-label="Close restore options"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-400 hover:bg-[#EAF5EC] dark:hover:bg-emerald-900/40"
           >
             <X className="h-5 w-5" />
           </button>
@@ -61,9 +64,9 @@ export const RestoreModeModal: React.FC<RestoreModeModalProps> = ({
           <button
             type="button"
             onClick={onMerge}
-            className="flex min-h-[52px] w-full items-center gap-3 rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-left transition-colors hover:bg-violet-100 dark:border-violet-800 dark:bg-violet-950/40 dark:hover:bg-violet-900/50"
+            className="flex min-h-[52px] w-full items-center gap-3 rounded-2xl border border-[#C6E4CE] bg-[#EAF5EC] px-4 py-3 text-left transition-all hover:bg-[#d7ecd9] active:scale-[0.98] dark:border-emerald-800 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50"
           >
-            <GitMerge className="h-5 w-5 shrink-0 text-violet-600 dark:text-violet-400" />
+            <GitMerge className="h-5 w-5 shrink-0 text-[#075B46] dark:text-[#C8F55A]" />
             <div>
               <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Merge &amp; Skip Duplicates (Recommended)

@@ -1,5 +1,6 @@
 import type {
   CategoryBudgetsINR,
+  FinancialInsightsReport,
   QuickShortcut,
   SavingsGoal,
   StoredAppState,
@@ -64,7 +65,7 @@ export const DEFAULT_SAVINGS_GOALS: SavingsGoal[] = [
     name: 'Weekend Getaway',
     targetINR: 15000,
     savedINR: 6000,
-    color: '#8B5CF6',
+    color: '#0EA5E9',
   },
 ];
 
@@ -321,3 +322,46 @@ export function createFreshAppState(
     pinHash: current.pinHash,
   };
 }
+
+export const DEFAULT_SEED_INSIGHTS: FinancialInsightsReport = {
+  monthKey: '2026-12',
+  healthScore: 92,
+  healthStatus: 'Excellent',
+  headline: 'Exceptional 84% savings rate and disciplined budget utilization leave ₹54,377 in net positive cashflow.',
+  summary: 'Your December 2026 cashflow is in outstanding shape, with total expenses of ₹10,623 consuming only 42% of your ₹25,000 budget. Recurring commitments of ₹5,448 are well-contained at 8.4% of your ₹65,000 income, while a single discretionary purchase of ₹3,490 for shoes represents 32.9% of total monthly spending.',
+  strengths: [
+    'Achieved an extraordinary 84% savings rate, retaining ₹54,377 in net monthly surplus.',
+    'Maintained strong budget discipline, utilizing only 42% of your ₹25,000 monthly limit.',
+    'Kept fixed recurring commitments lean at ₹5,448 across 4 active bills, preserving cash flexibility.',
+  ],
+  riskAreas: [
+    'Discretionary concentration: A single shopping purchase (₹3,490) accounts for 32.9% of all monthly expenses.',
+    'Recurring bills of ₹5,448 represent 51.3% of total expenses, creating fixed overhead to monitor.',
+  ],
+  recommendations: [
+    {
+      title: 'Automate Surplus Sweep into Investments',
+      potentialSavings: '₹40,000+/month invested',
+      category: 'Wealth Building',
+      action: 'Transfer at least ₹40,000 of your ₹54,377 net cashflow into an automated SIP, index fund, or goal deposit on payday.',
+      impact: 'High',
+    },
+    {
+      title: 'Audit Recurring Subscriptions for Annual Discounts',
+      potentialSavings: '₹500 - ₹800/month',
+      category: 'Recurring Bills',
+      action: 'Review your 4 active recurring commitments (broadband, gym, streaming, utilities) and switch eligible services to annual plans for 10-15% discounts.',
+      impact: 'Quick Win',
+    },
+    {
+      title: 'Implement 48-Hour Rule for Discretionary Purchases',
+      potentialSavings: '₹1,500 - ₹3,500/month',
+      category: 'Shopping',
+      action: 'For non-essential footwear, fashion, or gadget purchases above ₹2,000, wait 48 hours to prevent impulse leakages.',
+      impact: 'Medium',
+    },
+  ],
+  keyMetricTakeaway: 'With a safe daily spend pace of ₹799/day and ₹14,377 remaining in your budget, prioritize sweeping your ₹54,377 cashflow surplus into goal assets.',
+  analyzedAt: 1797234958873,
+};
+

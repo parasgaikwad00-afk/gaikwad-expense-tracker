@@ -49,6 +49,7 @@ export interface Transaction {
   taxDeductible?: boolean;
   reimbursable?: boolean;
   createdAt: number;
+  updatedAt?: number;
 }
 
 export interface QuickShortcut {
@@ -80,9 +81,42 @@ export interface FilterState {
   tagFilter: TagFilterOption;
 }
 
+export type ThemeId =
+  | 'emerald-finance'
+  | 'midnight-navy'
+  | 'pure-white'
+  | 'ocean-blue'
+  | 'sunset-orange'
+  | 'cyberpunk-neon'
+  | 'amethyst-purple'
+  | 'rose-gold'
+  | 'slate-minimal'
+  | 'forest-mint'
+  | 'crimson-velvet'
+  | 'glass-lumina';
+
+export type BackgroundStyle =
+  | 'default'
+  | 'mesh-aurora'
+  | 'cyber-purple'
+  | 'revolut-art'
+  | 'gradient-minimal'
+  | 'none';
+
+export type GlassBlurIntensity = 'none' | 'subtle' | 'frosted' | 'ultra';
+
+export interface ThemeCustomization {
+  themeId: ThemeId;
+  backgroundStyle: BackgroundStyle;
+  glassBlurIntensity: GlassBlurIntensity;
+  highContrastCards?: boolean;
+}
+
 export interface StoredAppState {
   trackerName: string;
   theme: ThemeMode;
+  themeId?: ThemeId;
+  themeCustomization?: ThemeCustomization;
   currency: CurrencyCode;
   monthlyBudgetINR: number;
   categoryBudgetsINR: CategoryBudgetsINR;
@@ -193,3 +227,25 @@ export const CATEGORY_META: Record<CategoryName, CategoryMeta> = {
     textDark: 'dark:text-teal-300',
   },
 };
+
+export interface SavingRecommendation {
+  title: string;
+  potentialSavings: string;
+  category: string;
+  action: string;
+  impact: 'High' | 'Medium' | 'Quick Win';
+}
+
+export interface FinancialInsightsReport {
+  healthScore: number; // 1-100
+  healthStatus: 'Excellent' | 'Good' | 'Fair' | 'Needs Attention';
+  headline: string;
+  summary: string;
+  strengths: string[];
+  riskAreas: string[];
+  recommendations: SavingRecommendation[];
+  keyMetricTakeaway: string;
+  monthKey: string;
+  analyzedAt: number;
+}
+

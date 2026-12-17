@@ -4,7 +4,7 @@
 @layer base {
   html {
     overflow-x: clip;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     scroll-behavior: smooth;
   }
 
@@ -18,19 +18,227 @@
   h1, h2, h3, h4, .font-display {
     font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #075B46;
+    outline-offset: 2px;
+  }
+
+  .dark button:focus-visible,
+  .dark a:focus-visible,
+  .dark input:focus-visible,
+  .dark select:focus-visible,
+  .dark textarea:focus-visible {
+    outline-color: #C8F55A;
+  }
+}
+
+:root {
+  --color-theme-accent: #C8F55A;
+  --color-theme-accent-contrast: #063D32;
+  --color-theme-secondary: #10B981;
+  --theme-hero-gradient: linear-gradient(135deg, #075B46 0%, #064D3B 55%, #063D32 100%);
+  --theme-sidebar-gradient: linear-gradient(180deg, #075B46 0%, #064A39 50%, #063D32 100%);
+  --theme-canvas-bg: #EAF5EC;
+  --theme-card-bg: rgba(255, 255, 255, 0.96);
+  --theme-card-border: rgba(210, 232, 217, 0.9);
+  --theme-glass-blur: 14px;
+}
+
+.dark {
+  --theme-canvas-bg: #061813;
+  --theme-card-bg: rgba(11, 32, 26, 0.92);
+  --theme-card-border: rgba(28, 72, 58, 0.8);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
+/* Dynamic Fintech Canvas Background with Theme Fallbacks */
+.finance-canvas {
+  background-color: var(--theme-canvas-bg, #EAF5EC);
+  background-image:
+    radial-gradient(ellipse 90% 45% at 50% -10%, rgba(7, 91, 70, 0.14), transparent 70%),
+    radial-gradient(ellipse 55% 35% at 90% 15%, rgba(200, 245, 90, 0.16), transparent 65%),
+    radial-gradient(ellipse 50% 35% at 10% 30%, rgba(16, 185, 129, 0.08), transparent 65%),
+    linear-gradient(180deg, #E2F2E6 0%, #EAF5EC 45%, #EFF7F1 100%);
+  background-attachment: fixed;
+}
+
+.dark .finance-canvas,
+.dark.finance-canvas {
+  background-color: var(--theme-canvas-bg, #061813);
+  background-image:
+    radial-gradient(ellipse 85% 45% at 50% -10%, rgba(7, 91, 70, 0.35), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 88% 12%, rgba(200, 245, 90, 0.07), transparent 60%),
+    radial-gradient(ellipse 50% 35% at 12% 40%, rgba(16, 185, 129, 0.08), transparent 60%),
+    linear-gradient(180deg, #061813 0%, #04120E 100%);
+  background-attachment: fixed;
+}
+
+/* Fintech Card, Page, Modal & Toast Entrance Micro-Interactions */
+@keyframes pageViewEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPanelEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalBackdropEnter {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes toastSlideEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.page-enter {
+  animation: pageViewEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.modal-panel-enter {
+  animation: modalPanelEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.modal-backdrop-enter {
+  animation: modalBackdropEnter 0.2s ease-out both;
+}
+
+.toast-enter {
+  animation: toastSlideEnter 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fintechCardEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes emeraldHeroEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.emerald-hero-card {
+  background: var(--theme-hero-gradient, linear-gradient(135deg, #075B46 0%, #064D3B 55%, #063D32 100%));
+  box-shadow:
+    0 20px 40px -15px rgba(6, 61, 50, 0.42),
+    0 6px 16px -4px rgba(7, 91, 70, 0.22),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+  animation: emeraldHeroEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.emerald-hero-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 24px 48px -14px rgba(6, 61, 50, 0.48),
+    0 10px 22px -6px rgba(7, 91, 70, 0.28),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+}
+
+.fintech-card {
+  border-radius: 24px;
+  background: var(--theme-card-bg, rgba(255, 255, 255, 0.96));
+  backdrop-filter: blur(var(--theme-glass-blur, 14px));
+  -webkit-backdrop-filter: blur(var(--theme-glass-blur, 14px));
+  border: 1px solid var(--theme-card-border, rgba(210, 232, 217, 0.9));
+  box-shadow:
+    0 2px 8px -2px rgba(6, 61, 50, 0.05),
+    0 8px 24px -6px rgba(6, 61, 50, 0.04);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease,
+              background-color 0.25s ease;
+  animation: fintechCardEntrance 0.48s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  position: relative;
+}
+
+.fintech-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(167, 214, 185, 1);
+  box-shadow:
+    0 14px 30px -6px rgba(6, 61, 50, 0.1),
+    0 4px 12px -2px rgba(6, 61, 50, 0.05);
+}
+
+.dark .fintech-card {
+  background: var(--theme-card-bg, rgba(11, 32, 26, 0.9));
+  backdrop-filter: blur(var(--theme-glass-blur, 16px));
+  -webkit-backdrop-filter: blur(var(--theme-glass-blur, 16px));
+  border: 1px solid var(--theme-card-border, rgba(28, 72, 58, 0.8));
+  box-shadow:
+    0 6px 24px -4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 0 rgba(200, 245, 90, 0.06);
+}
+
+.dark .fintech-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(45, 118, 94, 0.9);
+  box-shadow:
+    0 18px 36px -6px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 0 rgba(200, 245, 90, 0.12);
+}
+
+/* Stagger entrance for grid cards */
+section > .fintech-card:nth-child(1) { animation-delay: 40ms; }
+section > .fintech-card:nth-child(2) { animation-delay: 80ms; }
+section > .fintech-card:nth-child(3) { animation-delay: 120ms; }
+section > .fintech-card:nth-child(4) { animation-delay: 160ms; }
+section > .fintech-card:nth-child(5) { animation-delay: 200ms; }
+
 .soft-card {
   border-radius: 20px;
-  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 2px 6px -1px rgba(6, 61, 50, 0.05), 0 1px 3px -1px rgba(6, 61, 50, 0.04);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .dark .soft-card {
-  box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
 }
 
 /* Ensure form controls stay >= 16px on mobile to prevent iOS Safari auto-zoom */
@@ -58,6 +266,17 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .fintech-card,
+  .fintech-card:hover,
+  .emerald-hero-card,
+  .emerald-hero-card:hover,
+  .page-enter,
+  .modal-panel-enter,
+  .modal-backdrop-enter,
+  .toast-enter {
+    transform: none !important;
+    animation: none !important;
+  }
 }
 
 .privacy-masked .sensitive-amount {
@@ -70,4 +289,3 @@
   filter: blur(8px);
   transition: filter 0.15s ease;
 }
-

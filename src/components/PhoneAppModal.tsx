@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Download, MoreVertical, PlusSquare, Share, Smartphone, X } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface PhoneAppModalProps {
@@ -11,6 +12,8 @@ export const PhoneAppModal: React.FC<PhoneAppModalProps> = ({ open, onClose }) =
   const [platform, setPlatform] = useState<'ios' | 'android'>('ios');
   const { isInstallable, isInstalled, install } = usePWAInstall();
 
+  useEscapeKey(open, onClose);
+
   if (!open) return null;
 
   return (
@@ -21,16 +24,16 @@ export const PhoneAppModal: React.FC<PhoneAppModalProps> = ({ open, onClose }) =
       aria-labelledby="phone-app-title"
     >
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+        className="modal-backdrop-enter fixed inset-0 bg-[#04120E]/60 backdrop-blur-xs"
         onClick={onClose}
       />
 
-      <div className="relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-3xl sm:p-6 dark:bg-slate-900">
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-slate-700" />
+      <div className="modal-panel-enter relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl border border-[#DCECE0] bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-3xl sm:p-6 dark:border-emerald-900/70 dark:bg-[#0B201A]">
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-emerald-800" />
 
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EAF5EC] text-[#075B46] dark:bg-emerald-950/60 dark:text-[#C8F55A]">
               <Smartphone className="h-5 w-5" />
             </span>
             <div>
@@ -49,17 +52,17 @@ export const PhoneAppModal: React.FC<PhoneAppModalProps> = ({ open, onClose }) =
             type="button"
             onClick={onClose}
             aria-label="Close phone app guide"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-500 hover:bg-[#EAF5EC] dark:text-slate-400 dark:hover:bg-emerald-900/40"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {isInstallable && !isInstalled && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-violet-50 p-3.5 dark:bg-violet-950/40">
-            <div className="text-xs text-violet-900 dark:text-violet-200">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C6E4CE] bg-[#EAF5EC] p-3.5 dark:border-emerald-800 dark:bg-emerald-950/50">
+            <div className="text-xs text-[#063D32] dark:text-emerald-200">
               <p className="font-semibold">Direct Install Ready</p>
-              <p className="mt-0.5 text-violet-700 dark:text-violet-300">
+              <p className="mt-0.5 text-[#075B46] dark:text-emerald-300">
                 Add GaikwadPay directly to your Home Screen with offline caching.
               </p>
             </div>
@@ -69,9 +72,9 @@ export const PhoneAppModal: React.FC<PhoneAppModalProps> = ({ open, onClose }) =
                 const ok = await install();
                 if (ok) onClose();
               }}
-              className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700"
+              className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#075B46] px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-[#063D32] active:scale-[0.98]"
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4 text-[#C8F55A]" />
               <span>Install App</span>
             </button>
           </div>
@@ -106,7 +109,7 @@ export const PhoneAppModal: React.FC<PhoneAppModalProps> = ({ open, onClose }) =
         {platform === 'ios' ? (
           <ol className="mt-5 space-y-3.5 text-sm text-slate-700 dark:text-slate-300">
             <li className="flex items-start gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-100 font-display text-xs font-bold text-violet-700 dark:bg-violet-950 dark:text-violet-300">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF5EC] font-display text-xs font-bold text-[#075B46] dark:bg-emerald-950 dark:text-[#C8F55A]">
                 1
               </span>
               <div>
@@ -119,7 +122,7 @@ export const PhoneAppModal: React.FC<PhoneAppModalProps> = ({ open, onClose }) =
               </div>
             </li>
             <li className="flex items-start gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-100 font-display text-xs font-bold text-violet-700 dark:bg-violet-950 dark:text-violet-300">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF5EC] font-display text-xs font-bold text-[#075B46] dark:bg-emerald-950 dark:text-[#C8F55A]">
                 2
               </span>
               <div>
@@ -133,7 +136,7 @@ export const PhoneAppModal: React.FC<PhoneAppModalProps> = ({ open, onClose }) =
               </div>
             </li>
             <li className="flex items-start gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-100 font-display text-xs font-bold text-violet-700 dark:bg-violet-950 dark:text-violet-300">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF5EC] font-display text-xs font-bold text-[#075B46] dark:bg-emerald-950 dark:text-[#C8F55A]">
                 3
               </span>
               <div>
@@ -196,7 +199,7 @@ export const PhoneAppModal: React.FC<PhoneAppModalProps> = ({ open, onClose }) =
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+            className="min-h-[44px] rounded-xl bg-[#075B46] px-5 py-2 text-sm font-semibold text-white transition-all hover:bg-[#063D32] active:scale-[0.98]"
           >
             Got it
           </button>

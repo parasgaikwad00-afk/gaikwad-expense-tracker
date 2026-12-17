@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { KeyRound, Lock, ShieldCheck, Trash2, X } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import {
   generatePinSalt,
   hashPin,
@@ -42,6 +43,8 @@ export const PinSettingsModal: React.FC<PinSettingsModalProps> = ({
       setError('');
     }
   }, [open]);
+
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 
@@ -97,16 +100,16 @@ export const PinSettingsModal: React.FC<PinSettingsModalProps> = ({
       aria-labelledby="pin-settings-title"
     >
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+        className="modal-backdrop-enter fixed inset-0 bg-[#04120E]/60 backdrop-blur-xs"
         onClick={onClose}
       />
 
-      <div className="relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:max-w-md sm:rounded-3xl sm:p-6 dark:bg-slate-900">
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-slate-700" />
+      <div className="modal-panel-enter relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-[#DCECE0] bg-white p-5 shadow-2xl sm:max-w-md sm:rounded-3xl sm:p-6 dark:border-emerald-900/70 dark:bg-[#0B201A]">
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-emerald-800" />
 
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EAF5EC] text-[#075B46] dark:bg-emerald-950/60 dark:text-[#C8F55A]">
               <KeyRound className="h-5 w-5" />
             </span>
             <div>
@@ -175,7 +178,7 @@ export const PinSettingsModal: React.FC<PinSettingsModalProps> = ({
                   setError('');
                 }}
                 placeholder="••••"
-                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base tracking-[0.4em] text-slate-900 focus:border-violet-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-xl border border-[#DCECE0] bg-[#F4FAF5] px-3.5 py-2 text-base tracking-[0.4em] text-slate-900 focus:border-[#075B46] focus:bg-white focus:outline-none dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-slate-100"
               />
             </div>
           )}
@@ -199,7 +202,7 @@ export const PinSettingsModal: React.FC<PinSettingsModalProps> = ({
                 setError('');
               }}
               placeholder="••••"
-              className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base tracking-[0.4em] text-slate-900 focus:border-violet-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="min-h-[44px] w-full rounded-xl border border-[#DCECE0] bg-[#F4FAF5] px-3.5 py-2 text-base tracking-[0.4em] text-slate-900 focus:border-[#075B46] focus:bg-white focus:outline-none dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-slate-100"
             />
           </div>
 
@@ -222,7 +225,7 @@ export const PinSettingsModal: React.FC<PinSettingsModalProps> = ({
                 setError('');
               }}
               placeholder="••••"
-              className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base tracking-[0.4em] text-slate-900 focus:border-violet-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="min-h-[44px] w-full rounded-xl border border-[#DCECE0] bg-[#F4FAF5] px-3.5 py-2 text-base tracking-[0.4em] text-slate-900 focus:border-[#075B46] focus:bg-white focus:outline-none dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-slate-100"
             />
           </div>
 
@@ -237,7 +240,7 @@ export const PinSettingsModal: React.FC<PinSettingsModalProps> = ({
               <button
                 type="button"
                 onClick={handleDisablePin}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-950/70"
+                className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-100 active:scale-[0.98] dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-950/70"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Remove PIN</span>
@@ -250,14 +253,14 @@ export const PinSettingsModal: React.FC<PinSettingsModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="min-h-[44px] rounded-xl border border-[#DCECE0] px-4 py-2 text-sm font-semibold text-slate-700 transition-all hover:bg-[#F4FAF5] active:scale-[0.98] dark:border-emerald-800 dark:text-slate-200 dark:hover:bg-emerald-950/50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[44px] rounded-xl bg-violet-600 px-5 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60 dark:bg-violet-500 dark:hover:bg-violet-600"
+                className="min-h-[44px] rounded-xl bg-[#075B46] px-5 py-2 text-sm font-semibold text-white transition-all hover:bg-[#063D32] active:scale-[0.98] disabled:opacity-60"
               >
                 {hasPin ? 'Update PIN' : 'Enable PIN'}
               </button>

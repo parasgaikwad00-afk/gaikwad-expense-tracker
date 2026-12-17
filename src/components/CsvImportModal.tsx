@@ -8,6 +8,7 @@ import {
   parseCsvText,
   type CsvColumnMapping,
 } from '../utils/csvImport';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import { CURRENCY_LIST, formatCurrency } from '../utils/currency';
 
 interface CsvImportModalProps {
@@ -51,6 +52,8 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
     return { built, unique, duplicateCount };
   }, [activeMapping, parsed.rows, sourceCurrency, existingTransactions]);
 
+  useEscapeKey(open, onClose);
+
   if (!open) return null;
 
   const handleLoadText = (text: string) => {
@@ -83,12 +86,12 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
       aria-labelledby="csv-import-title"
     >
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+        className="modal-backdrop-enter fixed inset-0 bg-[#04120E]/60 backdrop-blur-xs"
         onClick={onClose}
       />
 
-      <div className="relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:max-w-2xl sm:rounded-3xl sm:p-6 dark:bg-slate-900">
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-slate-700" />
+      <div className="modal-panel-enter relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-[#DCECE0] bg-white p-5 shadow-2xl sm:max-w-2xl sm:rounded-3xl sm:p-6 dark:border-emerald-900/70 dark:bg-[#0B201A]">
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-emerald-800" />
 
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -132,16 +135,16 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="flex min-h-[44px] items-center gap-2 rounded-xl border border-[#DCECE0] bg-[#F4FAF5] px-4 py-2 text-sm font-semibold text-[#075B46] transition-all hover:bg-[#EAF5EC] active:scale-[0.98] dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-[#C8F55A] dark:hover:bg-emerald-900/50"
             >
-              <Upload className="h-4 w-4 text-violet-500" />
+              <Upload className="h-4 w-4" />
               <span>Choose CSV File</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleLoadText(SAMPLE_CSV)}
-              className="min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="min-h-[44px] rounded-xl border border-[#DCECE0] px-3.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-[#F4FAF5] dark:border-emerald-800 dark:text-slate-300 dark:hover:bg-emerald-950/50"
             >
               Load Sample CSV
             </button>
@@ -154,7 +157,7 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
                 id="csv-source-currency"
                 value={sourceCurrency}
                 onChange={(e) => setSourceCurrency(e.target.value as CurrencyCode)}
-                className="min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-base text-slate-800 sm:min-h-[38px] sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="min-h-[44px] rounded-xl border border-[#DCECE0] bg-[#F4FAF5] px-2.5 py-1.5 text-base text-slate-800 sm:min-h-[38px] sm:text-xs dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-slate-200"
               >
                 {CURRENCY_LIST.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -175,7 +178,7 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
               value={rawCsv}
               onChange={(e) => handleLoadText(e.target.value)}
               placeholder="Date,Description,Amount,Type,Category"
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 font-mono text-base text-slate-900 focus:border-violet-500 focus:bg-white focus:outline-none sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-2xl border border-[#DCECE0] bg-[#F4FAF5] p-3 font-mono text-base text-slate-900 focus:border-[#075B46] focus:bg-white focus:outline-none sm:text-xs dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-slate-100"
             />
           </div>
 
@@ -261,7 +264,7 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="min-h-[44px] rounded-xl border border-[#DCECE0] px-4 py-2 text-sm font-semibold text-slate-700 transition-all hover:bg-[#F4FAF5] active:scale-[0.98] dark:border-emerald-800 dark:text-slate-200 dark:hover:bg-emerald-950/50"
             >
               Cancel
             </button>
@@ -273,7 +276,7 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
                 setRawCsv('');
                 setMapping(null);
               }}
-              className="min-h-[44px] rounded-xl bg-violet-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-violet-700 disabled:opacity-50 dark:bg-violet-500 dark:hover:bg-violet-600"
+              className="min-h-[44px] rounded-xl bg-[#075B46] px-5 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#063D32] active:scale-[0.98] disabled:opacity-50"
             >
               Import {preview.unique.length} New {preview.unique.length === 1 ? 'Entry' : 'Entries'}
             </button>

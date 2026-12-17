@@ -1,0 +1,270 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net: blocks all unmatched collections (including test/connection)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Shared Authentication & Validation Primitives
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isVerifiedOwner(uid) {
+      return isEmailVerified()
+        && isValidId(uid)
+        && request.auth.uid == uid;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Blueprint: users/{uid}
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'photoURL',
+          'providerIds', 'trackerName', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoURL',
+          'providerIds', 'trackerName', 'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == uid
+        && data.uid == request.auth.uid
+        && (
+          data.email == null
+          || (
+            data.email is string
+            && data.email.size() >= 3
+            && data.email.size() <= 320
+            && data.email == request.auth.token.email
+          )
+        )
+        && (
+          data.displayName == null
+          || (data.displayName is string && data.displayName.size() <= 120)
+        )
+        && (
+          data.photoURL == null
+          || (
+            data.photoURL is string
+            && (
+              data.photoURL == ''
+              || (data.photoURL.size() <= 1024 && data.photoURL.matches('^https://.*'))
+            )
+          )
+        )
+        && data.providerIds is list
+        && data.providerIds.size() >= 1
+        && data.providerIds.size() <= 5
+        && data.providerIds.hasOnly(['google.com'])
+        && data.trackerName is string
+        && data.trackerName.size() >= 1
+        && data.trackerName.size() <= 100
+        && data.updatedAt == request.time;
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Blueprint: users/{uid}/transactions/{transactionId}
+    // -------------------------------------------------------------------------
+    function isValidTransaction(data, uid, transactionId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'title', 'amountINR', 'type', 'category',
+          'paymentMethod', 'date', 'recurringMonthly', 'notes',
+          'hasReceipt', 'taxDeductible', 'reimbursable', 'source',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'title', 'amountINR', 'type', 'category',
+          'paymentMethod', 'date', 'recurringMonthly', 'notes',
+          'hasReceipt', 'taxDeductible', 'reimbursable', 'source',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string
+        && data.id == transactionId
+        && data.ownerId is string
+        && data.ownerId == uid
+        && data.ownerId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && (data.amountINR is int || data.amountINR is float)
+        && data.amountINR > 0
+        && data.amountINR <= 100000000
+        && data.type in ['expense', 'income']
+        && data.category in [
+          'Food & Dining',
+          'Transport',
+          'Shopping',
+          'Bills & Utilities',
+          'Health & Fitness',
+          'Entertainment',
+          'Education',
+          'Income / Salary'
+        ]
+        && data.paymentMethod in [
+          'Card',
+          'Digital Wallet / UPI',
+          'Cash',
+          'Bank Transfer'
+        ]
+        && data.date is string
+        && data.date.size() == 10
+        && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.recurringMonthly is bool
+        && (data.type == 'expense' || data.recurringMonthly == false)
+        && data.notes is string
+        && data.notes.size() <= 500
+        && data.hasReceipt is bool
+        && data.taxDeductible is bool
+        && (data.type == 'expense' || data.taxDeductible == false)
+        && data.reimbursable is bool
+        && (data.type == 'expense' || data.reimbursable == false)
+        && data.source in ['web', 'android_upi', 'csv_import']
+        && data.createdAt is int
+        && data.createdAt > 0
+        && data.updatedAt == request.time;
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Blueprint: users/{uid}/upiInbox/{inboxId} (Data-Minimized)
+    // Stores parsed structured metadata + one-way dedupeHash only (no raw SMS/UTR/VPA)
+    // -------------------------------------------------------------------------
+    function isValidUpiInbox(data, uid, inboxId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'merchant', 'amountINR', 'type', 'upiApp',
+          'dedupeHash', 'transactionDate', 'status', 'detectedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'merchant', 'amountINR', 'type', 'upiApp',
+          'dedupeHash', 'transactionDate', 'status', 'detectedAt', 'updatedAt'
+        ])
+        && data.id is string
+        && data.id == inboxId
+        && data.ownerId is string
+        && data.ownerId == uid
+        && data.ownerId == request.auth.uid
+        && data.merchant is string
+        && data.merchant.size() >= 1
+        && data.merchant.size() <= 120
+        && (data.amountINR is int || data.amountINR is float)
+        && data.amountINR > 0
+        && data.amountINR <= 100000000
+        && data.type in ['expense', 'income']
+        && data.upiApp is string
+        && data.upiApp.size() >= 1
+        && data.upiApp.size() <= 40
+        && data.dedupeHash is string
+        && data.dedupeHash.size() == 64
+        && data.dedupeHash.matches('^[a-f0-9]{64}$')
+        && data.transactionDate is string
+        && data.transactionDate.size() == 10
+        && data.transactionDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.status in ['pending', 'imported', 'dismissed']
+        && data.detectedAt is int
+        && data.detectedAt > 0
+        && data.updatedAt == request.time;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Match Blocks
+    // -------------------------------------------------------------------------
+    match /users/{uid} {
+      allow get: if isVerifiedOwner(uid);
+      allow list: if false;
+      allow create: if isVerifiedOwner(uid)
+        && isValidUserProfile(incoming(), uid);
+      allow update: if isVerifiedOwner(uid)
+        && isValidUserProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'displayName', 'photoURL',
+          'providerIds', 'trackerName', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /transactions/{transactionId} {
+        allow get: if isVerifiedOwner(uid)
+          && isValidId(transactionId)
+          && (resource == null || resource.data.ownerId == request.auth.uid);
+        allow list: if isVerifiedOwner(uid)
+          && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(uid)
+          && isValidId(transactionId)
+          && isValidTransaction(incoming(), uid, transactionId);
+        allow update: if isVerifiedOwner(uid)
+          && isValidId(transactionId)
+          && isValidTransaction(incoming(), uid, transactionId)
+          && existing().ownerId == request.auth.uid
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'amountINR', 'type', 'category', 'paymentMethod',
+            'date', 'recurringMonthly', 'notes', 'hasReceipt',
+            'taxDeductible', 'reimbursable', 'source', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(uid)
+          && isValidId(transactionId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      match /upiInbox/{inboxId} {
+        allow get: if isVerifiedOwner(uid)
+          && isValidId(inboxId)
+          && (resource == null || resource.data.ownerId == request.auth.uid);
+        allow list: if isVerifiedOwner(uid)
+          && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(uid)
+          && isValidId(inboxId)
+          && isValidUpiInbox(incoming(), uid, inboxId)
+          && incoming().status == 'pending';
+        allow update: if isVerifiedOwner(uid)
+          && isValidId(inboxId)
+          && isValidUpiInbox(incoming(), uid, inboxId)
+          && existing().ownerId == request.auth.uid
+          && existing().status == 'pending'
+          && incoming().status in ['imported', 'dismissed']
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().merchant == existing().merchant
+          && incoming().amountINR == existing().amountINR
+          && incoming().type == existing().type
+          && incoming().upiApp == existing().upiApp
+          && incoming().dedupeHash == existing().dedupeHash
+          && incoming().transactionDate == existing().transactionDate
+          && incoming().detectedAt == existing().detectedAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(uid)
+          && isValidId(inboxId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

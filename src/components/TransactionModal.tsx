@@ -1,7 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, Trash2, X } from 'lucide-react';
+import {
+  Camera,
+  Trash2,
+  X,
+  Check,
+  Utensils,
+  Car,
+  ShoppingBag,
+  Zap,
+  Heart,
+  Film,
+  BookOpen,
+  Wallet,
+  Calendar,
+  CreditCard,
+  Banknote,
+  Building2,
+  Tag,
+} from 'lucide-react';
 import {
   CATEGORIES,
+  EXPENSE_CATEGORIES,
   PAYMENT_METHODS,
   type CategoryName,
   type CurrencyCode,
@@ -9,6 +28,7 @@ import {
   type Transaction,
   type TransactionType,
 } from '../types/expense';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import { formatLocalDateISO } from '../utils/calculations';
 import { convertFromINR, convertToINR, CURRENCIES } from '../utils/currency';
 import { compressReceiptImage } from '../utils/imageCompress';
@@ -19,6 +39,7 @@ interface TransactionModalProps {
   open: boolean;
   editingTransaction: Transaction | null;
   prefill?: ParsedEntryPrefill | null;
+  initialType?: TransactionType;
   currency: CurrencyCode;
   onClose: () => void;
   onSave: (payload: {
@@ -37,10 +58,22 @@ interface TransactionModalProps {
   }) => void;
 }
 
+const CATEGORY_ICONS: Record<CategoryName, React.ReactNode> = {
+  'Food & Dining': <Utensils className="h-5 w-5 text-rose-500" />,
+  Transport: <Car className="h-5 w-5 text-sky-500" />,
+  Shopping: <ShoppingBag className="h-5 w-5 text-violet-500" />,
+  'Bills & Utilities': <Zap className="h-5 w-5 text-amber-500" />,
+  'Health & Fitness': <Heart className="h-5 w-5 text-emerald-500" />,
+  Entertainment: <Film className="h-5 w-5 text-pink-500" />,
+  Education: <BookOpen className="h-5 w-5 text-indigo-500" />,
+  'Income / Salary': <Wallet className="h-5 w-5 text-teal-600" />,
+};
+
 export const TransactionModal: React.FC<TransactionModalProps> = ({
   open,
   editingTransaction,
   prefill,
+  initialType = 'expense',
   currency,
   onClose,
   onSave,
@@ -94,11 +127,12 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       setReceiptImage(prefill.receiptImage);
       setNotes(prefill.notes ?? '');
     } else {
-      setType('expense');
+      const nextType: TransactionType = initialType === 'income' ? 'income' : 'expense';
+      setType(nextType);
       setTitle('');
       setAmountInput('');
-      setCategory('Food & Dining');
-      setPaymentMethod('Digital Wallet / UPI');
+      setCategory(nextType === 'income' ? 'Income / Salary' : 'Food & Dining');
+      setPaymentMethod(nextType === 'income' ? 'Bank Transfer' : 'Digital Wallet / UPI');
       setDate(formatLocalDateISO());
       setRecurringMonthly(false);
       setTaxDeductible(false);
@@ -107,7 +141,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       setNotes('');
     }
     setError('');
-  }, [open, editingTransaction, prefill, currency, currencyCfg.decimals]);
+  }, [open, editingTransaction, prefill, initialType, currency, currencyCfg.decimals]);
+
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 
@@ -143,7 +179,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     const numericAmount = Number(amountInput);
 
     if (!trimmedTitle) {
-      setError('Please enter a short description for this entry.');
+      setError('Please enter a description for this entry.');
       return;
     }
     if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
@@ -171,6 +207,8 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     });
   };
 
+  const availableCategories = type === 'income' ? ['Income / Salary' as CategoryName] : EXPENSE_CATEGORIES;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
@@ -179,110 +217,101 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       aria-labelledby="tx-modal-title"
     >
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+        className="modal-backdrop-enter fixed inset-0 bg-[#063D32]/60 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
-      <div className="relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-3xl sm:p-6 dark:bg-slate-900">
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-slate-700" />
+      <div className="modal-panel-enter relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-[2.5rem] border border-[#EAF5EC] bg-white p-6 shadow-2xl sm:max-w-xl sm:rounded-[2.5rem] sm:p-8 dark:border-emerald-900/70 dark:bg-[#0B201A]">
+        <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-slate-300 sm:hidden dark:bg-emerald-800" />
 
-        <div className="flex items-center justify-between gap-3">
-          <h2
-            id="tx-modal-title"
-            className="font-display text-lg font-bold text-slate-900 dark:text-slate-100"
-          >
-            {editingTransaction ? 'Edit Transaction' : 'New Transaction'}
-          </h2>
+        {/* Header */}
+        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2
+              id="tx-modal-title"
+              className="font-display text-xl font-bold text-[#063D32] dark:text-emerald-400"
+            >
+              {editingTransaction ? 'Edit Transaction' : 'Add New Transaction'}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Securely log your income or expenses
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close transaction modal"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-2xl bg-slate-100 text-slate-600 hover:bg-[#075B46] hover:text-white transition-all dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-700 dark:hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          {/* Expense vs Income segmented toggle */}
-          <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-6">
+          {/* Income / Expense Segmented Toggle */}
+          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#EAF5EC] p-1.5 dark:bg-slate-800/80">
             <button
               type="button"
               onClick={() => handleTypeSwitch('expense')}
-              className={`min-h-[44px] rounded-xl text-sm font-semibold transition-colors ${
+              className={`min-h-[48px] rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 ${
                 type === 'expense'
-                  ? 'bg-white text-rose-600 shadow-xs dark:bg-slate-700 dark:text-rose-400'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                  ? 'bg-[#075B46] text-white shadow-md shadow-emerald-900/10'
+                  : 'text-[#063D32] hover:bg-white/60 dark:text-slate-300 dark:hover:bg-slate-700'
               }`}
             >
-              Expense
+              <span>Expense</span>
+              {type === 'expense' && <span className="h-2 w-2 rounded-full bg-[#C8F55A]" />}
             </button>
             <button
               type="button"
               onClick={() => handleTypeSwitch('income')}
-              className={`min-h-[44px] rounded-xl text-sm font-semibold transition-colors ${
+              className={`min-h-[48px] rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 ${
                 type === 'income'
-                  ? 'bg-white text-emerald-600 shadow-xs dark:bg-slate-700 dark:text-emerald-400'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                  ? 'bg-[#075B46] text-white shadow-md shadow-emerald-900/10'
+                  : 'text-[#063D32] hover:bg-white/60 dark:text-slate-300 dark:hover:bg-slate-700'
               }`}
             >
-              Income / Refund
+              <span>Income</span>
+              {type === 'income' && <span className="h-2 w-2 rounded-full bg-[#C8F55A]" />}
             </button>
           </div>
 
-          {/* Amount & Date */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="tx-amount"
-                className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
-              >
-                Amount ({currency})
-              </label>
-              <div className="relative">
-                <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm font-semibold text-slate-500">
-                  {currencyCfg.symbol.trim()}
-                </span>
-                <input
-                  id="tx-amount"
-                  type="number"
-                  step="any"
-                  min="0.01"
-                  value={amountInput}
-                  onChange={(e) => {
-                    setAmountInput(e.target.value);
-                    setError('');
-                  }}
-                  placeholder="0"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-base font-semibold text-slate-900 tabular-nums focus:border-violet-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="tx-date"
-                className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
-              >
-                Date
-              </label>
+          {/* Amount Visual Centrepiece */}
+          <div className="rounded-2xl bg-[#EAF5EC]/70 p-4 border border-[#075B46]/10 dark:bg-slate-800/50 dark:border-slate-700 text-center">
+            <label
+              htmlFor="tx-amount"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#075B46] dark:text-emerald-400 mb-1"
+            >
+              Amount ({currency})
+            </label>
+            <div className="relative flex items-center justify-center">
+              <span className="text-3xl font-extrabold text-[#063D32] dark:text-slate-200 mr-1.5">
+                {currencyCfg.symbol.trim()}
+              </span>
               <input
-                id="tx-date"
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 focus:border-violet-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                id="tx-amount"
+                type="number"
+                step="any"
+                min="0.01"
+                value={amountInput}
+                onChange={(e) => {
+                  setAmountInput(e.target.value);
+                  setError('');
+                }}
+                placeholder="0.00"
+                className="w-48 text-center text-3xl font-extrabold text-[#063D32] bg-transparent focus:outline-none tabular-nums placeholder:text-slate-300 dark:text-slate-100"
+                autoFocus
               />
             </div>
           </div>
 
-          {/* Title */}
+          {/* Title / Description */}
           <div>
             <label
               htmlFor="tx-title"
-              className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="mb-1.5 block text-sm font-semibold text-[#063D32] dark:text-slate-300"
             >
-              Description
+              Transaction Title / Description
             </label>
             <input
               id="tx-title"
@@ -292,47 +321,75 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 setTitle(e.target.value);
                 setError('');
               }}
-              placeholder={type === 'income' ? 'e.g., Monthly Salary or Refund' : 'e.g., Afternoon Chai & Snacks'}
+              placeholder={type === 'income' ? 'e.g., Monthly Salary, Freelance project' : 'e.g., Grocery shopping, Morning Coffee'}
               maxLength={80}
-              className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base text-slate-900 focus:border-violet-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="min-h-[48px] w-full rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-base font-medium text-slate-900 focus:border-[#075B46] focus:bg-white focus:ring-2 focus:ring-[#075B46]/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
 
-          {/* Category & Payment Method */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Category Selection Grid */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-[#063D32] dark:text-slate-300">
+              Select Category
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {availableCategories.map((cat) => {
+                const isSelected = category === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setCategory(cat)}
+                    className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-all min-h-[80px] ${
+                      isSelected
+                        ? 'border-[#075B46] bg-[#075B46]/10 text-[#075B46] shadow-sm dark:bg-emerald-950/50 dark:border-emerald-500 dark:text-emerald-300'
+                        : 'border-slate-200 bg-slate-50/60 text-slate-700 hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-750'
+                    }`}
+                  >
+                    <div className="mb-1.5 flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-xs dark:bg-slate-900">
+                      {CATEGORY_ICONS[cat] || <Tag className="h-5 w-5 text-slate-500" />}
+                    </div>
+                    <span className="text-xs font-semibold text-center leading-tight truncate w-full">
+                      {cat}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Date & Payment Method */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
-                htmlFor="tx-category"
-                className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                htmlFor="tx-date"
+                className="mb-1.5 block text-sm font-semibold text-[#063D32] dark:text-slate-300 flex items-center gap-1.5"
               >
-                Category
+                <Calendar className="h-4 w-4 text-[#075B46]" />
+                <span>Date</span>
               </label>
-              <select
-                id="tx-category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value as CategoryName)}
-                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 focus:border-violet-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+              <input
+                id="tx-date"
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="min-h-[48px] w-full rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-base text-slate-900 focus:border-[#075B46] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              />
             </div>
 
             <div>
               <label
                 htmlFor="tx-payment"
-                className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="mb-1.5 block text-sm font-semibold text-[#063D32] dark:text-slate-300 flex items-center gap-1.5"
               >
-                Payment Method
+                <CreditCard className="h-4 w-4 text-[#075B46]" />
+                <span>Payment Method</span>
               </label>
               <select
                 id="tx-payment"
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 focus:border-violet-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[48px] w-full rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-base text-slate-900 focus:border-[#075B46] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               >
                 {PAYMENT_METHODS.map((pm) => (
                   <option key={pm} value={pm}>
@@ -343,28 +400,28 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             </div>
           </div>
 
-          {/* Expense Flags: Recurring, Tax-Deductible, Reimbursable */}
+          {/* Expense Flags: Recurring, Tax, Reimbursable */}
           {type === 'expense' && (
-            <div className="space-y-2">
-              <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/60">
+            <div className="space-y-3 pt-1">
+              <label className="flex min-h-[48px] cursor-pointer items-center justify-between rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/60 transition-colors hover:border-[#075B46]/40">
                 <div>
-                  <span className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="block text-sm font-bold text-[#063D32] dark:text-slate-200">
                     Recurring Monthly
                   </span>
                   <span className="block text-xs text-slate-500 dark:text-slate-400">
-                    Add to Recurring Bills for 1-click logging each month
+                    Add to Recurring Bills for 1-click monthly logging
                   </span>
                 </div>
                 <input
                   type="checkbox"
                   checked={recurringMonthly}
                   onChange={(e) => setRecurringMonthly(e.target.checked)}
-                  className="h-5 w-5 rounded border-slate-300 text-violet-600 focus:ring-violet-500"
+                  className="h-5 w-5 rounded border-slate-300 text-[#075B46] focus:ring-[#075B46]"
                 />
               </label>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 dark:border-slate-800 dark:bg-slate-800/60">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/60">
                   <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
                     Tax-Deductible
                   </span>
@@ -372,11 +429,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     type="checkbox"
                     checked={taxDeductible}
                     onChange={(e) => setTaxDeductible(e.target.checked)}
-                    className="h-5 w-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                    className="h-5 w-5 rounded border-slate-300 text-[#075B46] focus:ring-[#075B46]"
                   />
                 </label>
 
-                <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 dark:border-slate-800 dark:bg-slate-800/60">
+                <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/60">
                   <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
                     Reimbursable
                   </span>
@@ -384,41 +441,42 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     type="checkbox"
                     checked={reimbursable}
                     onChange={(e) => setReimbursable(e.target.checked)}
-                    className="h-5 w-5 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+                    className="h-5 w-5 rounded border-slate-300 text-[#075B46] focus:ring-[#075B46]"
                   />
                 </label>
               </div>
             </div>
           )}
 
-          {/* Receipt Photo Attachment */}
+          {/* Receipt Photo Capture / Upload */}
           <div>
             <input
               ref={receiptInputRef}
               type="file"
               accept="image/png,image/jpeg,image/webp"
+              capture="environment"
               onChange={handleReceiptUpload}
               className="sr-only"
               aria-label="Attach receipt photo"
             />
             {receiptImage ? (
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#075B46]/20 bg-[#EAF5EC]/40 p-3.5 dark:border-slate-700 dark:bg-slate-800">
                 <div className="flex items-center gap-3">
                   <img
                     src={receiptImage}
                     alt="Attached receipt"
-                    className="h-14 w-14 rounded-xl object-cover"
+                    className="h-14 w-14 rounded-xl object-cover border border-white shadow-xs"
                   />
                   <div>
-                    <span className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
-                      Receipt attached
+                    <span className="block text-sm font-bold text-[#063D32] dark:text-emerald-400">
+                      Receipt attached successfully
                     </span>
                     <button
                       type="button"
                       onClick={() => receiptInputRef.current?.click()}
-                      className="text-xs font-medium text-violet-600 hover:underline dark:text-violet-400"
+                      className="text-xs font-semibold text-[#075B46] hover:underline dark:text-emerald-300"
                     >
-                      Replace photo
+                      Take another photo
                     </button>
                   </div>
                 </div>
@@ -435,51 +493,49 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               <button
                 type="button"
                 onClick={() => receiptInputRef.current?.click()}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-violet-400 hover:bg-violet-50/40 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300 dark:hover:border-violet-600"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-2xl border border-dashed border-[#075B46]/40 bg-[#EAF5EC]/50 px-4 py-3 text-sm font-semibold text-[#075B46] transition-all hover:bg-[#EAF5EC] dark:border-emerald-700 dark:bg-slate-800/50 dark:text-emerald-300"
               >
-                <Camera className="h-4 w-4 text-violet-500" />
-                <span>Attach Receipt Photo (Optional)</span>
+                <Camera className="h-5 w-5 text-[#075B46] dark:text-emerald-400" />
+                <span>Snap Receipt Photo / Upload Image</span>
               </button>
             )}
           </div>
 
-          {/* Optional Notes */}
+          {/* Notes */}
           <div>
             <label
               htmlFor="tx-notes"
-              className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="mb-1.5 block text-sm font-semibold text-[#063D32] dark:text-slate-300"
             >
-              Notes <span className="text-slate-400">(optional)</span>
+              Notes <span className="text-slate-400 font-normal">(optional)</span>
             </label>
             <textarea
               id="tx-notes"
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Merchant, split details, or reminder..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 focus:border-violet-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              placeholder="Merchant name, invoice number, or reminder..."
+              className="w-full rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-base text-slate-900 focus:border-[#075B46] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
 
           {error && (
-            <p role="alert" className="text-sm font-medium text-rose-600 dark:text-rose-400">
+            <p
+              role="alert"
+              className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-600 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
+            >
               {error}
             </p>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-[44px] rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              Cancel
-            </button>
+          {/* Submit Action */}
+          <div className="pt-2">
             <button
               type="submit"
-              className="min-h-[44px] rounded-xl bg-violet-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-violet-700 dark:bg-violet-500 dark:hover:bg-violet-600"
+              className="w-full min-h-[52px] rounded-2xl bg-[#075B46] px-6 py-3.5 text-base font-bold text-white shadow-lg shadow-emerald-900/20 hover:bg-[#063D32] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
             >
-              {editingTransaction ? 'Save Changes' : 'Add Transaction'}
+              <Check className="h-5 w-5 text-[#C8F55A]" />
+              <span>{editingTransaction ? 'Save Changes' : 'Create Transaction +'}</span>
             </button>
           </div>
         </form>

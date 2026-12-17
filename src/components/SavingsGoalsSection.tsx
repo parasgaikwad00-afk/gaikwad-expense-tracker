@@ -15,7 +15,7 @@ interface SavingsGoalsSectionProps {
   onDeleteGoal: (goalId: string) => void;
 }
 
-const GOAL_COLORS = ['#10B981', '#8B5CF6', '#0EA5E9', '#F43F5E'];
+const GOAL_COLORS = ['#10B981', '#075B46', '#0EA5E9', '#F59E0B'];
 
 export const SavingsGoalsSection: React.FC<SavingsGoalsSectionProps> = ({
   goals,
@@ -89,7 +89,7 @@ export const SavingsGoalsSection: React.FC<SavingsGoalsSectionProps> = ({
       {/* Net Cashflow Summary Card */}
       <section
         aria-label="Monthly net cashflow"
-        className="soft-card border border-slate-200/70 bg-white p-5 sm:p-6 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900"
+        className="fintech-card p-5 sm:p-6 lg:col-span-5"
       >
         <div className="flex items-center gap-2">
           <TrendingUp className="h-4 w-4 text-emerald-500" />
@@ -127,9 +127,9 @@ export const SavingsGoalsSection: React.FC<SavingsGoalsSectionProps> = ({
               -{formatCurrency(expensesMonthINR, currency)}
             </span>
           </div>
-          <div className="flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-800">
+          <div className="flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-emerald-900/50">
             <span className="text-slate-500 dark:text-slate-400">Goals Saved Total</span>
-            <span className="font-semibold text-violet-600 tabular-nums sensitive-amount dark:text-violet-400">
+            <span className="font-semibold text-[#075B46] tabular-nums sensitive-amount dark:text-[#C8F55A]">
               {formatCurrency(totalSavedINR, currency)}
               {totalTargetINR > 0 && (
                 <span className="font-normal text-slate-400">
@@ -145,11 +145,11 @@ export const SavingsGoalsSection: React.FC<SavingsGoalsSectionProps> = ({
       {/* Savings Goals Card */}
       <section
         aria-label="Savings goals"
-        className="soft-card border border-slate-200/70 bg-white p-5 sm:p-6 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900"
+        className="fintech-card p-5 sm:p-6 lg:col-span-7"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <PiggyBank className="h-4 w-4 text-violet-500" />
+            <PiggyBank className="h-4 w-4 text-[#075B46] dark:text-[#C8F55A]" />
             <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
               Savings Goals
             </h2>
@@ -161,9 +161,9 @@ export const SavingsGoalsSection: React.FC<SavingsGoalsSectionProps> = ({
               setShowNewForm((prev) => !prev);
               setFormError('');
             }}
-            className="flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 sm:min-h-[38px] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#DCECE0] bg-[#F4FAF5] px-3.5 py-2 text-sm font-semibold text-[#075B46] transition-all hover:bg-[#EAF5EC] active:scale-[0.98] sm:min-h-[38px] dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-[#C8F55A] dark:hover:bg-emerald-900/50"
           >
-            <Plus className="h-4 w-4 text-violet-500" />
+            <Plus className="h-4 w-4" />
             <span>{showNewForm ? 'Close' : 'New Goal'}</span>
           </button>
         </div>
@@ -236,7 +236,7 @@ export const SavingsGoalsSection: React.FC<SavingsGoalsSectionProps> = ({
             <div className="flex justify-end">
               <button
                 type="submit"
-                className="min-h-[44px] rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 sm:min-h-[38px] dark:bg-violet-500 dark:hover:bg-violet-600"
+                className="min-h-[44px] rounded-xl bg-[#075B46] px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-[#063D32] active:scale-[0.98] sm:min-h-[38px]"
               >
                 Create Goal
               </button>

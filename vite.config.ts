@@ -12,15 +12,15 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
+        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'sitemap.xml', 'robots.txt'],
         manifest: {
           id: '/',
           name: 'Gaikwad Expense Tracker',
           short_name: 'GaikwadPay',
           description:
             'Daily expense and personal cashflow tracker with offline support, receipt gallery, PDF statements, and privacy controls.',
-          theme_color: '#8B5CF6',
-          background_color: '#F8FAFC',
+          theme_color: '#075B46',
+          background_color: '#EAF5EC',
           display: 'standalone',
           orientation: 'portrait-primary',
           scope: '/',
@@ -45,7 +45,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,xml,txt}'],
           navigateFallbackDenylist: [/^\/api\//],
           runtimeCaching: [
             {
@@ -91,6 +91,21 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
+      },
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
+              return 'firebase';
+            }
+            if (id.includes('node_modules/jspdf')) return 'pdf';
+            if (id.includes('node_modules/chart.js')) return 'charts';
+            if (id.includes('node_modules/lucide-react')) return 'icons';
+            return undefined;
+          },
+        },
       },
     },
     server: {

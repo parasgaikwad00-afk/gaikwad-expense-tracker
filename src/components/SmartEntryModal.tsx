@@ -3,6 +3,7 @@ import { Camera, Loader2, Mic, Sparkles, Square, Trash2, Volume2, X } from 'luci
 import type { CategoryName, CurrencyCode, PaymentMethod, TransactionType } from '../types/expense';
 import { formatLocalDateISO } from '../utils/calculations';
 import { convertToINR } from '../utils/currency';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import { compressReceiptImage, splitDataUrlPayload } from '../utils/imageCompress';
 
 export interface ParsedEntryPrefill {
@@ -97,6 +98,8 @@ export const SmartEntryModal: React.FC<SmartEntryModalProps> = ({
       cleanupRecording();
     };
   }, [open]);
+
+  useEscapeKey(open && !loading, onClose);
 
   if (!open) return null;
 
@@ -284,16 +287,16 @@ export const SmartEntryModal: React.FC<SmartEntryModalProps> = ({
       aria-labelledby="smart-entry-title"
     >
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+        className="modal-backdrop-enter fixed inset-0 bg-[#04120E]/60 backdrop-blur-xs"
         onClick={onClose}
       />
 
-      <div className="relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-3xl sm:p-6 dark:bg-slate-900">
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-slate-700" />
+      <div className="modal-panel-enter relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-[#DCECE0] bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-3xl sm:p-6 dark:border-emerald-900/70 dark:bg-[#0B201A]">
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-emerald-800" />
 
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EAF5EC] text-[#075B46] dark:bg-emerald-950/60 dark:text-[#C8F55A]">
               <Sparkles className="h-5 w-5" />
             </span>
             <div>
@@ -344,7 +347,7 @@ export const SmartEntryModal: React.FC<SmartEntryModalProps> = ({
                   type="button"
                   onClick={handleStartVoice}
                   aria-label="Record voice expense"
-                  className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700 hover:bg-violet-100 sm:min-h-[36px] dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-300 dark:hover:bg-violet-900/60"
+                  className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#C6E4CE] bg-[#EAF5EC] px-3 py-1.5 text-xs font-semibold text-[#075B46] transition-all hover:bg-[#d7ecd9] active:scale-[0.98] sm:min-h-[36px] dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-[#C8F55A] dark:hover:bg-emerald-900/60"
                 >
                   <Mic className="h-3.5 w-3.5" />
                   <span>Record Voice</span>
@@ -361,15 +364,15 @@ export const SmartEntryModal: React.FC<SmartEntryModalProps> = ({
                 setError('');
               }}
               placeholder='e.g., "Paid 240 for lunch by UPI" or tap Record Voice above'
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-2xl border border-[#DCECE0] bg-[#F4FAF5] p-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#075B46] focus:bg-white focus:outline-none dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-slate-100"
             />
           </div>
 
           {audioPayload && (
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50/70 px-3.5 py-2.5 dark:border-violet-900/60 dark:bg-violet-950/30">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#C6E4CE] bg-[#EAF5EC] px-3.5 py-2.5 dark:border-emerald-800 dark:bg-emerald-950/50">
               <div className="flex items-center gap-2.5">
-                <Volume2 className="h-4 w-4 text-violet-600 dark:text-violet-400" />
-                <span className="text-xs font-semibold text-violet-900 tabular-nums dark:text-violet-200">
+                <Volume2 className="h-4 w-4 text-[#075B46] dark:text-[#C8F55A]" />
+                <span className="text-xs font-semibold text-[#063D32] tabular-nums dark:text-emerald-200">
                   Voice note recorded ({audioPayload.durationSec}s) — ready to extract
                 </span>
               </div>
@@ -450,9 +453,9 @@ export const SmartEntryModal: React.FC<SmartEntryModalProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:border-violet-400 hover:bg-violet-50/40 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300 dark:hover:border-violet-600"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[#C6E4CE] bg-[#F4FAF5]/80 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:border-[#075B46] hover:bg-[#EAF5EC] dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-slate-300 dark:hover:border-[#C8F55A]"
               >
-                <Camera className="h-4 w-4 text-violet-500" />
+                <Camera className="h-4 w-4 text-[#075B46] dark:text-[#C8F55A]" />
                 <span>Attach Receipt Photo (Optional)</span>
               </button>
             )}
@@ -468,14 +471,14 @@ export const SmartEntryModal: React.FC<SmartEntryModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="min-h-[44px] rounded-xl border border-[#DCECE0] px-4 py-2 text-sm font-semibold text-slate-700 transition-all hover:bg-[#F4FAF5] active:scale-[0.98] dark:border-emerald-800 dark:text-slate-200 dark:hover:bg-emerald-950/50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex min-h-[44px] items-center gap-2 rounded-xl bg-violet-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-violet-700 disabled:opacity-60 dark:bg-violet-500 dark:hover:bg-violet-600"
+              className="flex min-h-[44px] items-center gap-2 rounded-xl bg-[#075B46] px-5 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#063D32] active:scale-[0.98] disabled:opacity-60"
             >
               {loading ? (
                 <>

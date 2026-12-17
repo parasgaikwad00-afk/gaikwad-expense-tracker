@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gaikwad-expense-tracker.ai.studio/sitemap.xml

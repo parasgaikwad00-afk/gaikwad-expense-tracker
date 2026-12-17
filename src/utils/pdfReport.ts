@@ -180,7 +180,7 @@ export function generateMonthlyStatementPdf(params: {
   };
 
   // Top Header Strip
-  doc.setFillColor(139, 92, 246); // Lavender #8B5CF6
+  doc.setFillColor(7, 91, 70); // Emerald #075B46
   doc.roundedRect(margin, y, contentWidth, 24, 3, 3, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');

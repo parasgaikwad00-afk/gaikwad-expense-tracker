@@ -21,13 +21,13 @@ export const Toast: React.FC<ToastProps> = ({ toast, onDismiss }) => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 left-4 right-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl md:bottom-6 md:left-auto md:right-6 dark:border-slate-700 dark:bg-slate-800"
+      className="toast-enter fixed right-4 bottom-24 left-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-emerald-700/50 bg-[#063D32] px-4 py-3 text-sm font-medium text-white shadow-2xl shadow-[#063D32]/40 md:right-6 md:bottom-6 md:left-auto dark:border-emerald-800/80 dark:bg-[#0B201A]"
     >
       <div className="flex items-center gap-2.5">
         {isError ? (
           <Info className="h-4 w-4 shrink-0 text-rose-400" />
         ) : (
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#C8F55A]" />
         )}
         <span>{toast.text}</span>
       </div>
@@ -35,7 +35,7 @@ export const Toast: React.FC<ToastProps> = ({ toast, onDismiss }) => {
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss notification"
-        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-400 hover:text-white"
+        className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-emerald-200/70 transition-colors hover:bg-white/10 hover:text-white active:scale-95"
       >
         <X className="h-4 w-4" />
       </button>

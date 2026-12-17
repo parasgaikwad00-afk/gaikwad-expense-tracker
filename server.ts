@@ -1,11 +1,11 @@
 import 'dotenv/config';
 import express from 'express';
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -65,7 +65,14 @@ function getGeminiClient(): GoogleGenAI | null {
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
   app.use(express.json({ limit: '8mb' }));
+  app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof SyntaxError && 'status' in err && (err as { status?: number }).status === 400) {
+      return res.status(400).json({ error: 'Invalid JSON request body.' });
+    }
+    return next(err);
+  });
 
   app.post('/api/parse-entry', async (req: Request, res: Response) => {
     try {
@@ -283,7 +290,196 @@ async function startServer() {
     }
   });
 
+  app.post('/api/financial-insights', async (req: Request, res: Response) => {
+    try {
+      const ai = getGeminiClient();
+      if (!ai) {
+        return res.status(503).json({
+          error: 'AI financial insights require a Gemini API key in Settings > Secrets.',
+        });
+      }
+
+      const body = req.body as {
+        monthKey?: unknown;
+        monthLabel?: unknown;
+        currency?: unknown;
+        monthlyBudget?: unknown;
+        totalExpenses?: unknown;
+        totalIncome?: unknown;
+        netCashflow?: unknown;
+        savingsRatePercent?: unknown;
+        remainingBudget?: unknown;
+        dailySafeSpend?: unknown;
+        budgetUsagePercent?: unknown;
+        categories?: unknown;
+        topExpenses?: unknown;
+        recurringBillsCount?: unknown;
+        recurringBillsTotal?: unknown;
+      };
+
+      const monthKey = typeof body.monthKey === 'string' ? body.monthKey : 'Selected Month';
+      const monthLabel = typeof body.monthLabel === 'string' ? body.monthLabel : monthKey;
+      const currency = typeof body.currency === 'string' ? body.currency : 'INR';
+      const monthlyBudget = Number(body.monthlyBudget) || 0;
+      const totalExpenses = Number(body.totalExpenses) || 0;
+      const totalIncome = Number(body.totalIncome) || 0;
+      const netCashflow = Number(body.netCashflow) || 0;
+      const savingsRatePercent = Number(body.savingsRatePercent) || 0;
+      const remainingBudget = Number(body.remainingBudget) || 0;
+      const dailySafeSpend = Number(body.dailySafeSpend) || 0;
+      const budgetUsagePercent = Number(body.budgetUsagePercent) || 0;
+      const recurringBillsCount = Number(body.recurringBillsCount) || 0;
+      const recurringBillsTotal = Number(body.recurringBillsTotal) || 0;
+
+      const categories = Array.isArray(body.categories) ? body.categories.slice(0, 10) : [];
+      const topExpenses = Array.isArray(body.topExpenses) ? body.topExpenses.slice(0, 10) : [];
+
+      const promptData = {
+        month: monthLabel,
+        currency,
+        financialOverview: {
+          monthlyBudget,
+          totalExpenses,
+          totalIncome,
+          netCashflow,
+          savingsRatePercent: `${savingsRatePercent}%`,
+          remainingBudget,
+          budgetUsagePercent: `${budgetUsagePercent}%`,
+          dailySafeSpendPace: `${currency} ${dailySafeSpend}/day`,
+          recurringCommitments: {
+            activeBillsCount: recurringBillsCount,
+            monthlyTotal: recurringBillsTotal,
+          },
+        },
+        categoryBreakdown: categories,
+        topDiscretionaryAndFixedExpenses: topExpenses,
+      };
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: [
+          {
+            text: `Analyze the user's monthly spending habits and cashflow for ${monthLabel}. Provide a comprehensive financial health evaluation and personalized, high-impact saving recommendations based directly on these numbers:\n\n${JSON.stringify(promptData, null, 2)}`,
+          },
+        ],
+        config: {
+          thinkingConfig: {
+            thinkingLevel: ThinkingLevel.LOW,
+          },
+          systemInstruction:
+            'You are a senior fintech analyst and wealth advisor. Evaluate the user\'s monthly cashflow metrics, spending habits, and recurring bills. Generate an honest, quantitative financial health score (1-100), key strengths, specific risk areas or spending leaks, and realistic saving recommendations. Be constructive and specific.',
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              healthScore: {
+                type: Type.INTEGER,
+                description: 'Financial health score between 1 and 100 based on cashflow, budget discipline, and savings rate',
+              },
+              healthStatus: {
+                type: Type.STRING,
+                description: 'One of: "Excellent", "Good", "Fair", "Needs Attention"',
+              },
+              headline: {
+                type: Type.STRING,
+                description: 'A sharp, 1-sentence analytical headline summarizing their monthly financial habits',
+              },
+              summary: {
+                type: Type.STRING,
+                description: 'A 2-3 sentence executive summary explaining cashflow pacing, discretionary leaks, and savings status',
+              },
+              strengths: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+                description: '2-3 distinct positive financial habits demonstrated this month',
+              },
+              riskAreas: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+                description: '1-3 vulnerabilities or spending leaks to monitor',
+              },
+              recommendations: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    title: { type: Type.STRING, description: 'Actionable recommendation title' },
+                    potentialSavings: { type: Type.STRING, description: 'Estimated savings amount with currency symbol or percentage' },
+                    category: { type: Type.STRING, description: 'Target category' },
+                    action: { type: Type.STRING, description: 'Specific, concrete guidance for execution' },
+                    impact: { type: Type.STRING, description: 'One of: "High", "Medium", "Quick Win"' },
+                  },
+                  required: ['title', 'potentialSavings', 'category', 'action', 'impact'],
+                },
+                description: '3-4 tailored saving recommendations',
+              },
+              keyMetricTakeaway: {
+                type: Type.STRING,
+                description: 'One key takeaway advising on safe daily pacing or long-term goals',
+              },
+            },
+            required: [
+              'healthScore',
+              'healthStatus',
+              'headline',
+              'summary',
+              'strengths',
+              'riskAreas',
+              'recommendations',
+              'keyMetricTakeaway',
+            ],
+          },
+        },
+      });
+
+      const rawJson = (response.text ?? '').trim();
+      if (!rawJson) {
+        return res.status(502).json({
+          error: 'AI did not return a response. Please try analyzing again.',
+        });
+      }
+
+      const parsed = JSON.parse(rawJson) as Record<string, unknown>;
+      return res.json({
+        ...parsed,
+        monthKey,
+        analyzedAt: Date.now(),
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to generate financial insights.';
+      console.error('Error in /api/financial-insights:', msg);
+      return res.status(500).json({
+        error: 'Unable to analyze monthly habits right now. Please try again in a moment.',
+      });
+    }
+  });
+
+
   const httpServer = http.createServer(app);
+
+  app.get('/sitemap.xml', (_req: Request, res: Response) => {
+    const sitemapPath = path.resolve(__dirname, 'public', 'sitemap.xml');
+    const distSitemap = path.resolve(__dirname, 'dist', 'sitemap.xml');
+    const target = fs.existsSync(distSitemap) ? distSitemap : sitemapPath;
+    if (fs.existsSync(target)) {
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.sendFile(target);
+    } else {
+      res.status(404).send('Sitemap not found');
+    }
+  });
+
+  app.get('/robots.txt', (_req: Request, res: Response) => {
+    const robotsPath = path.resolve(__dirname, 'public', 'robots.txt');
+    const distRobots = path.resolve(__dirname, 'dist', 'robots.txt');
+    const target = fs.existsSync(distRobots) ? distRobots : robotsPath;
+    if (fs.existsSync(target)) {
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.sendFile(target);
+    } else {
+      res.status(404).send('Robots not found');
+    }
+  });
 
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');

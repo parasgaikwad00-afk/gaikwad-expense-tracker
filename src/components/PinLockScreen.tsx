@@ -60,7 +60,12 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (showResetConfirm) return;
+      if (showResetConfirm) {
+        if (e.key === 'Escape') {
+          setShowResetConfirm(false);
+        }
+        return;
+      }
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();
         pushDigit(e.key);
@@ -75,13 +80,13 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F8FAFC] p-5 dark:bg-slate-950"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center finance-canvas p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pin-lock-title"
     >
-      <div className="soft-card w-full max-w-sm border border-slate-200/80 bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400">
+      <div className="modal-panel-enter w-full max-w-sm rounded-3xl border border-[#DCECE0] bg-white p-6 text-center shadow-2xl dark:border-emerald-900/70 dark:bg-[#0B201A]">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF5EC] text-[#075B46] dark:bg-emerald-950/70 dark:text-[#C8F55A]">
           <Lock className="h-6 w-6" />
         </div>
 
@@ -107,8 +112,8 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
                 key={idx}
                 className={`h-4 w-4 rounded-full border-2 transition-all ${
                   filled
-                    ? 'scale-110 border-violet-600 bg-violet-600 dark:border-violet-400 dark:bg-violet-400'
-                    : 'border-slate-300 bg-transparent dark:border-slate-600'
+                    ? 'scale-110 border-[#075B46] bg-[#075B46] dark:border-[#C8F55A] dark:bg-[#C8F55A]'
+                    : 'border-slate-300 bg-transparent dark:border-emerald-700'
                 }`}
               />
             );
@@ -131,7 +136,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
               type="button"
               disabled={checking}
               onClick={() => pushDigit(num)}
-              className="flex min-h-[52px] items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 font-display text-lg font-bold text-slate-900 transition-colors hover:bg-violet-50 hover:text-violet-700 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-violet-950/50"
+              className="flex min-h-[52px] items-center justify-center rounded-2xl border border-[#DCECE0] bg-[#F4FAF5] font-display text-lg font-bold text-slate-900 transition-colors hover:bg-[#EAF5EC] hover:text-[#075B46] active:scale-95 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-slate-100 dark:hover:bg-emerald-900/60 dark:hover:text-[#C8F55A]"
             >
               {num}
             </button>
@@ -153,7 +158,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
             type="button"
             disabled={checking}
             onClick={() => pushDigit('0')}
-            className="flex min-h-[52px] items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 font-display text-lg font-bold text-slate-900 transition-colors hover:bg-violet-50 hover:text-violet-700 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-violet-950/50"
+            className="flex min-h-[52px] items-center justify-center rounded-2xl border border-[#DCECE0] bg-[#F4FAF5] font-display text-lg font-bold text-slate-900 transition-colors hover:bg-[#EAF5EC] hover:text-[#075B46] active:scale-95 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-slate-100 dark:hover:bg-emerald-900/60 dark:hover:text-[#C8F55A]"
           >
             0
           </button>

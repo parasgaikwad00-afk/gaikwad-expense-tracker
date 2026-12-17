@@ -8,6 +8,7 @@ import {
   type PaymentMethod,
   type QuickShortcut,
 } from '../types/expense';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import { convertToINR, CURRENCIES, formatCurrency } from '../utils/currency';
 
 interface CustomShortcutsModalProps {
@@ -32,6 +33,8 @@ export const CustomShortcutsModal: React.FC<CustomShortcutsModalProps> = ({
   const [category, setCategory] = useState<CategoryName>('Food & Dining');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Digital Wallet / UPI');
   const [error, setError] = useState('');
+
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 
@@ -70,12 +73,12 @@ export const CustomShortcutsModal: React.FC<CustomShortcutsModalProps> = ({
       aria-labelledby="custom-shortcuts-title"
     >
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+        className="modal-backdrop-enter fixed inset-0 bg-[#04120E]/60 backdrop-blur-xs"
         onClick={onClose}
       />
 
-      <div className="relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-3xl sm:p-6 dark:bg-slate-900">
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-slate-700" />
+      <div className="modal-panel-enter relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl border border-[#DCECE0] bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-3xl sm:p-6 dark:border-emerald-900/70 dark:bg-[#0B201A]">
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-emerald-800" />
 
         <div className="flex items-center justify-between gap-3">
           <h2
@@ -114,7 +117,7 @@ export const CustomShortcutsModal: React.FC<CustomShortcutsModalProps> = ({
                 }}
                 placeholder="e.g., Cold Coffee"
                 maxLength={24}
-                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 focus:border-violet-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-xl border border-[#DCECE0] bg-[#F4FAF5] px-3 py-2 text-base text-slate-900 focus:border-[#075B46] focus:bg-white focus:outline-none dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-slate-100"
               />
             </div>
 
@@ -140,7 +143,7 @@ export const CustomShortcutsModal: React.FC<CustomShortcutsModalProps> = ({
                     setError('');
                   }}
                   placeholder="100"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-base font-semibold text-slate-900 tabular-nums focus:border-violet-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="min-h-[44px] w-full rounded-xl border border-[#DCECE0] bg-[#F4FAF5] py-2 pr-3 pl-9 text-base font-semibold text-slate-900 tabular-nums focus:border-[#075B46] focus:bg-white focus:outline-none dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-slate-100"
                 />
               </div>
             </div>
@@ -158,7 +161,7 @@ export const CustomShortcutsModal: React.FC<CustomShortcutsModalProps> = ({
                 id="shortcut-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as CategoryName)}
-                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 focus:border-violet-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-xl border border-[#DCECE0] bg-[#F4FAF5] px-3 py-2 text-base text-slate-900 focus:border-[#075B46] focus:outline-none dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-slate-100"
               >
                 {CATEGORIES.filter((c) => c !== 'Income / Salary').map((c) => (
                   <option key={c} value={c}>
@@ -179,7 +182,7 @@ export const CustomShortcutsModal: React.FC<CustomShortcutsModalProps> = ({
                 id="shortcut-payment"
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 focus:border-violet-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-xl border border-[#DCECE0] bg-[#F4FAF5] px-3 py-2 text-base text-slate-900 focus:border-[#075B46] focus:outline-none dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-slate-100"
               >
                 {PAYMENT_METHODS.map((pm) => (
                   <option key={pm} value={pm}>
@@ -198,9 +201,9 @@ export const CustomShortcutsModal: React.FC<CustomShortcutsModalProps> = ({
 
           <button
             type="submit"
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 dark:bg-violet-500 dark:hover:bg-violet-600"
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#075B46] px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-[#063D32] active:scale-[0.98]"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4 text-[#C8F55A]" />
             <span>Add Custom Shortcut</span>
           </button>
         </form>
@@ -211,7 +214,7 @@ export const CustomShortcutsModal: React.FC<CustomShortcutsModalProps> = ({
             Active Shortcuts ({shortcuts.length})
           </h3>
 
-          <ul className="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
+          <ul className="mt-2 divide-y divide-slate-100 dark:divide-emerald-900/40">
             {shortcuts.map((sc) => (
               <li
                 key={sc.id}
@@ -220,7 +223,7 @@ export const CustomShortcutsModal: React.FC<CustomShortcutsModalProps> = ({
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {sc.label} ·{' '}
-                    <span className="tabular-nums text-violet-600 dark:text-violet-400">
+                    <span className="tabular-nums text-[#075B46] dark:text-[#C8F55A]">
                       {formatCurrency(sc.amountINR, currency)}
                     </span>
                   </p>
